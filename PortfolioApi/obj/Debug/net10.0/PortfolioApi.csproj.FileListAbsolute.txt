@@ -214,3 +214,4 @@ C:\WPFW_Project\Project\PortfolioApi\obj\Debug\net10.0\refint\PortfolioApi.dll
 C:\WPFW_Project\Project\PortfolioApi\obj\Debug\net10.0\PortfolioApi.pdb
 C:\WPFW_Project\Project\PortfolioApi\obj\Debug\net10.0\PortfolioApi.genruntimeconfig.cache
 C:\WPFW_Project\Project\PortfolioApi\obj\Debug\net10.0\ref\PortfolioApi.dll
+C:\WPFW_Project\Project\PortfolioApi\bin\Debug\net10.0\Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll

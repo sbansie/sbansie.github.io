@@ -111,3 +111,246 @@ De eerste migration van dit project heet:
 InitialCreate
 
 Hiermee worden de tabellen Projects en Blogposts in SQL Server aangemaakt.
+
+Voor WPFW opdracht 4 heb ik mijn bestaande portfolio API beveiligd en getest.
+
+Ik heb hiervoor ASP.NET Core Identity gebruikt met EF Core. Daarnaast heb ik rollen toegevoegd en een apart xUnit testproject gemaakt.
+
+Wat zit er in het project
+
+De solution bestaat uit twee projecten:
+
+PortfolioApi
+PortfolioApi.Tests
+
+PortfolioApi is de gewone API.
+
+PortfolioApi.Tests bevat de tests.
+
+Database
+
+Voor de database gebruik ik SQL Server LocalDB met Entity Framework Core.
+
+De connection string staat in appsettings.json.
+
+Om de database en migrations toe te passen gebruik ik:
+
+cd PortfolioApi
+dotnet ef database update
+
+Bij opdracht 4 is ook een Identity migration toegevoegd. Hierdoor zijn tabellen zoals AspNetUsers, AspNetRoles en AspNetUserRoles aangemaakt.
+
+API starten
+
+Ga naar de map van de API:
+
+cd PortfolioApi
+
+Start daarna de API:
+
+dotnet run
+
+Swagger is beschikbaar via:
+
+http://localhost:5132/swagger
+
+Registreren en inloggen
+
+Een nieuwe gebruiker kan registreren via:
+
+POST /api/Auth/register
+
+Iedere nieuwe gebruiker krijgt automatisch de rol Gast.
+
+Inloggen gaat via:
+
+POST /api/Auth/login
+
+Bij een goede login wordt een authentication cookie gebruikt.
+
+Uitloggen gaat via:
+
+POST /api/Auth/logout
+
+Rollen
+
+Ik gebruik drie rollen:
+
+Gast
+Editor
+Admin
+
+Een Gast kan projecten en blogposts bekijken, maar niet toevoegen, aanpassen of verwijderen.
+
+Een Editor en Admin mogen dit wel.
+
+Voor de beveiligde routes gebruik ik de policy:
+
+CanEdit
+
+Deze policy accepteert de rollen Editor en Admin.
+
+Editor en Admin lokaal instellen
+
+De wachtwoorden van Editor en Admin staan niet in de repository.
+
+Ik gebruik hiervoor .NET User Secrets.
+
+Eerst:
+
+cd PortfolioApi
+dotnet user-secrets init
+
+Daarna kunnen lokaal de gegevens worden ingesteld:
+
+dotnet user-secrets set "SeedUsers:EditorEmail" "editor@test.nl"
+dotnet user-secrets set "SeedUsers:EditorPassword" "<wachtwoord>"
+
+dotnet user-secrets set "SeedUsers:AdminEmail" "admin@test.nl"
+dotnet user-secrets set "SeedUsers:AdminPassword" "<wachtwoord>"
+
+De DbSeeder zorgt ervoor dat de rollen bestaan en dat de lokale Editor en Admin worden aangemaakt.
+
+De wachtwoorden worden dus niet in Git opgeslagen.
+
+Beveiliging van routes
+
+De GET-routes zijn voor iedereen beschikbaar.
+
+De POST-, PUT- en DELETE-routes zijn alleen beschikbaar voor Editor en Admin.
+
+Verwachte resultaten:
+
+Niet ingelogd → 401 Unauthorized
+Ingelogd als Gast → 403 Forbidden
+Editor → toegestaan
+Admin → toegestaan
+
+Routes
+
+Methode
+
+Route
+
+Toegang
+
+GET
+
+/api/Projects
+
+Iedereen
+
+GET
+
+/api/Projects/{id}
+
+Iedereen
+
+POST
+
+/api/Projects
+
+Editor / Admin
+
+PUT
+
+/api/Projects/{id}
+
+Editor / Admin
+
+DELETE
+
+/api/Projects/{id}
+
+Editor / Admin
+
+GET
+
+/api/Blogposts
+
+Iedereen
+
+GET
+
+/api/Blogposts/{id}
+
+Iedereen
+
+POST
+
+/api/Blogposts
+
+Editor / Admin
+
+PUT
+
+/api/Blogposts/{id}
+
+Editor / Admin
+
+DELETE
+
+/api/Blogposts/{id}
+
+Editor / Admin
+
+POST
+
+/api/Auth/register
+
+Iedereen
+
+POST
+
+/api/Auth/login
+
+Iedereen
+
+Testen
+
+Ik heb een apart xUnit testproject gemaakt.
+
+De tests sturen HTTP requests naar de API.
+
+Voor de tests gebruik ik een aparte InMemory database. Hierdoor worden de gegevens uit mijn gewone database niet aangepast.
+
+In de tests gebruik ik steeds:
+
+Arrange
+Act
+Assert
+
+De tests controleren onder andere:
+
+registratie
+
+login
+
+Gast rol
+
+401 zonder login
+
+403 als Gast
+
+Editor toegang
+
+Admin toegang
+
+Projects CRUD
+
+Blogposts CRUD
+
+Om de tests uit te voeren ga ik naar de hoofdmap van het project:
+
+cd C:\WPFW_Project\Project
+
+Daarna:
+
+dotnet test Project.slnx
+
+Op dit moment zijn alle tests geslaagd:
+
+16 tests
+16 geslaagd
+0 failed
+0 skipped

@@ -1,58 +1,54 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PortfolioApi.DTOs;
 using PortfolioApi.Services;
 
 namespace PortfolioApi.Controllers;
 
-[ApiController] // Geeft aan dat dit een API-controller is.
-[Route("api/[controller]")] // Route wordt /api/Projects.
+[ApiController]
+[Route("api/[controller]")]
 public class ProjectsController : ControllerBase
 {
-    // Dependency van deze controller.
     private readonly ProjectService _projectService;
 
-    // Constructor injection:
-    // ASP.NET Core geeft automatisch ProjectService mee.
     public ProjectsController(ProjectService projectService)
     {
         _projectService = projectService;
     }
 
-    // GET /api/Projects
-    // Haalt alle projecten op.
+    // GET: api/Projects
+    // Iedereen mag projecten bekijken
     [HttpGet]
     public async Task<ActionResult<List<ProjectDto>>> GetAll()
     {
         var projects = await _projectService.GetAllAsync();
 
-        // 200 OK + lijst met projecten.
         return Ok(projects);
     }
 
-    // GET /api/Projects/{id}
-    // Haalt één project op via id.
+    // GET: api/Projects/1
+    // Iedereen mag één project bekijken
     [HttpGet("{id}")]
     public async Task<ActionResult<ProjectDto>> GetById(int id)
     {
         var project = await _projectService.GetByIdAsync(id);
 
-        // Project bestaat niet.
         if (project == null)
+        {
             return NotFound();
+        }
 
-        // 200 OK + project.
         return Ok(project);
     }
 
-    // POST /api/Projects
-    // Maakt een nieuw project aan.
+    // POST: api/Projects
+    // Alleen Editor en Admin mogen projecten toevoegen
+    [Authorize(Policy = "CanEdit")]
     [HttpPost]
     public async Task<ActionResult<ProjectDto>> Create(ProjectCreateDto dto)
     {
         var project = await _projectService.CreateAsync(dto);
 
-        // 201 Created.
-        // Verwijst naar GetById van het nieuwe project.
         return CreatedAtAction(
             nameof(GetById),
             new { id = project.Id },
@@ -60,33 +56,39 @@ public class ProjectsController : ControllerBase
         );
     }
 
-    // PUT /api/Projects/{id}
-    // Past een bestaand project aan.
+    // PUT: api/Projects/1
+    // Alleen Editor en Admin mogen projecten wijzigen
+    [Authorize(Policy = "CanEdit")]
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, ProjectUpdateDto dto)
+    public async Task<IActionResult> Update(
+        int id,
+        ProjectUpdateDto dto)
     {
-        var success = await _projectService.UpdateAsync(id, dto);
+        var success =
+            await _projectService.UpdateAsync(id, dto);
 
-        // Project bestaat niet.
         if (!success)
+        {
             return NotFound();
+        }
 
-        // 204 No Content.
         return NoContent();
     }
 
-    // DELETE /api/Projects/{id}
-    // Verwijdert een project.
+    // DELETE: api/Projects/1
+    // Alleen Editor en Admin mogen projecten verwijderen
+    [Authorize(Policy = "CanEdit")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var success = await _projectService.DeleteAsync(id);
+        var success =
+            await _projectService.DeleteAsync(id);
 
-        // Project bestaat niet.
         if (!success)
+        {
             return NotFound();
+        }
 
-        // 204 No Content.
         return NoContent();
     }
 }
