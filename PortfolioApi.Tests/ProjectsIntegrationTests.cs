@@ -104,6 +104,7 @@ public class ProjectsIntegrationTests
         );
 
         Assert.NotNull(project);
+
         Assert.Equal(
             "Test project",
             project!.Titel
@@ -263,6 +264,70 @@ public class ProjectsIntegrationTests
         Assert.Equal(
             HttpStatusCode.NotFound,
             getResponse.StatusCode
+        );
+    }
+
+    [Fact]
+    public async Task GetProject_OnbekendId_Geeft404()
+    {
+        // Arrange
+        using var factory =
+            new PortfolioApiFactory();
+
+        var client =
+            factory.CreateClient();
+
+        // Act
+        var response =
+            await client.GetAsync(
+                "/api/Projects/9999"
+            );
+
+        // Assert
+        Assert.Equal(
+            HttpStatusCode.NotFound,
+            response.StatusCode
+        );
+    }
+
+    [Fact]
+    public async Task PostProject_OngeldigeInvoer_Geeft400()
+    {
+        // Arrange
+        using var factory =
+            new PortfolioApiFactory();
+
+        var client =
+            await MaakEditorClient(factory);
+
+        var invalidJson = """
+        {
+            "titel": "",
+            "beschrijving": "",
+            "categorie": "",
+            "gitHubUrl": "geen-geldige-url",
+            "datum": "verkeerde waarde"
+        }
+        """;
+
+        var content =
+            new StringContent(
+                invalidJson,
+                System.Text.Encoding.UTF8,
+                "application/json"
+            );
+
+        // Act
+        var response =
+            await client.PostAsync(
+                "/api/Projects",
+                content
+            );
+
+        // Assert
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode
         );
     }
 }
